@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Calculadora educacional de dose máxima de anestésico local odontológico e limite de tubetes.">
+  <title>Calculadora de Anestésico Odontológico</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="cabecalho">
+    <h1>Calculadora de Anestésico Odontológico</h1>
+    <p class="subtitulo">Cálculo de dose máxima e limite de tubetes, com a resolução completa.</p>
+  </header>
+
+  <main class="layout">
+    <form id="formulario" class="dados" novalidate>
+      <fieldset class="grupo">
+        <legend class="titulo-grupo">Dados do paciente</legend>
+
+        <div class="linha-campos">
+          <div class="campo campo-peso">
+            <label for="peso">Peso</label>
+            <div class="com-sufixo">
+              <input id="peso" name="peso" type="text" inputmode="decimal" autocomplete="off"
+                     placeholder="70" aria-describedby="erro-peso">
+              <span class="sufixo" aria-hidden="true">kg</span>
+            </div>
+          </div>
+
+          <div class="campo campo-asa">
+            <label for="asa">Classificação ASA</label>
+            <select id="asa" name="asa" aria-describedby="info-asa erro-asa"></select>
+          </div>
+        </div>
+        <p id="info-asa" class="parametros"></p>
+        <p id="erro-peso" class="erro" hidden></p>
+        <p id="erro-asa" class="erro" hidden></p>
+      </fieldset>
+
+      <div class="grupo">
+        <label for="anestesico" class="titulo-grupo">Anestésico</label>
+        <select id="anestesico" name="anestesico" aria-describedby="info-anestesico erro-anestesico"></select>
+        <p id="info-anestesico" class="parametros"></p>
+        <p id="erro-anestesico" class="erro" hidden></p>
+      </div>
+
+      <div class="grupo">
+        <label for="vasoconstritor" class="titulo-grupo">Vasoconstritor</label>
+        <select id="vasoconstritor" name="vasoconstritor" aria-describedby="info-vasoconstritor erro-vasoconstritor"></select>
+        <p id="info-vasoconstritor" class="parametros"></p>
+        <p id="erro-vasoconstritor" class="erro" hidden></p>
+      </div>
+
+      <div class="acoes">
+        <button type="submit" class="botao botao-principal">Calcular dose</button>
+        <button type="reset" class="botao botao-secundario">Limpar</button>
+      </div>
+    </form>
+
+    <section id="resultado" class="resultado" aria-labelledby="titulo-resultado">
+      <div class="resultado-topo">
+        <h2 id="titulo-resultado">Resultado do cálculo</h2>
+        <p id="aviso-desatualizado" class="aviso-desatualizado" hidden>
+          Dados alterados. Calcule de novo para atualizar.
+        </p>
+      </div>
+
+      <div id="conteudo-resultado">
+        <div class="vazio">
+          <p class="vazio-titulo">Informe o peso e calcule.</p>
+          <p class="vazio-texto">A resolução aparece aqui, em quatro passos:</p>
+          <ol class="passos passos-previa">
+            <li class="passo"><h4>Dose máxima do anestésico</h4><p class="nota">Peso × mg/kg, limitado pelo teto absoluto.</p></li>
+            <li class="passo"><h4>Limite pelo anestésico</h4><p class="nota">Dose máxima ÷ mg por tubete.</p></li>
+            <li class="passo"><h4>Limite pelo vasoconstritor</h4><p class="nota">Dose máxima para a classificação ASA ÷ quantidade por tubete.</p></li>
+            <li class="passo"><h4>Limite final</h4><p class="nota">O menor dos dois limites define o fator limitante.</p></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <p>
+      <strong>Aviso:</strong> esta calculadora possui finalidade educacional e de apoio ao cálculo.
+      Os valores e limites devem ser conferidos na bula do produto utilizado, literatura técnica e
+      protocolos profissionais aplicáveis. O resultado não substitui avaliação clínica ou decisão profissional.
+    </p>
+  </footer>
+
+  <div id="barra-resultado" class="barra-resultado" hidden>
+    <p id="barra-texto" class="barra-texto"></p>
+    <button type="button" id="barra-botao" class="barra-botao"></button>
+  </div>
+
+  <p id="anuncio" class="sr-only" role="status"></p>
+
+  <script src="script.js"></script>
+</body>
+</html>
