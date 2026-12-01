@@ -43,6 +43,30 @@ const ANESTESICOS = {
     doseMaximaAbsolutaMg: 400,
     volumeTubeteMl: 1.8,
     vasoconstritores: ["felipressina"]
+  },
+  mepivacaina2: {
+    nome: "Mepivacaína 2%",
+    concentracaoPercentual: 2,
+    doseMgKg: 4.4,
+    doseMaximaAbsolutaMg: 300,
+    volumeTubeteMl: 1.8,
+    vasoconstritores: ["adrenalina100000"]
+  },
+  mepivacaina3: {
+    nome: "Mepivacaína 3%",
+    concentracaoPercentual: 3,
+    doseMgKg: 4.4,
+    doseMaximaAbsolutaMg: 300,
+    volumeTubeteMl: 1.8,
+    vasoconstritores: ["nenhum"]
+  },
+  bupivacaina05: {
+    nome: "Bupivacaína 0,5%",
+    concentracaoPercentual: 0.5,
+    doseMgKg: 1.3,
+    doseMaximaAbsolutaMg: 90,
+    volumeTubeteMl: 1.8,
+    vasoconstritores: ["adrenalina200000"]
   }
 };
 
@@ -90,6 +114,18 @@ const VASOCONSTRITORES = {
       ASA_II: null,
       ASA_III: 0.27,
       ASA_IV: 0.27
+    }
+  },
+  // Para apresentações sem vasoconstritor: só o anestésico limita o cálculo.
+  nenhum: {
+    nome: "Sem vasoconstritor",
+    ausente: true,
+    quantidadePorMl: 0,
+    limitePorAsa: {
+      ASA_I: null,
+      ASA_II: null,
+      ASA_III: null,
+      ASA_IV: null
     }
   }
 };
@@ -319,6 +355,11 @@ function renderizarInfoVasoconstritor() {
     return;
   }
 
+  if (vaso.ausente) {
+    elementos.infoVasoconstritor.innerHTML = juntarParametros(["sem limite de vasoconstritor a calcular"]);
+    return;
+  }
+
   const porTubete = vaso.quantidadePorMl * anestesico.volumeTubeteMl;
   const limite = vaso.limitePorAsa[elementos.asa.value];
 
@@ -439,6 +480,11 @@ function renderizarPassoTubete(r) {
 
 function renderizarPassoVasoconstritor(r) {
   const { vasoconstritor, vaso, anestesico, dados } = r;
+  if (vasoconstritor.ausente) {
+    return passo("Limite pelo vasoconstritor", [],
+      "Apresentação sem vasoconstritor: não há limite a calcular. O resultado depende só do anestésico local.");
+  }
+
   const unidade = vasoconstritor.unidade;
   const asa = CLASSIFICACOES_ASA[dados.asa].nome;
   const porMl = `${formatarNumero(vasoconstritor.quantidadePorMl, 3)} ${unidade}/mL`;
@@ -477,7 +523,7 @@ function renderizarPassoFinal(r) {
 }
 
 function renderizarLimites(r) {
-  const { final, tubetesAnestesico, vaso } = r;
+  const { final, tubetesAnestesico, vaso, vasoconstritor } = r;
   const linha = (rotulo, valor, limitante) => `
     <div${limitante ? ' class="e-limitante"' : ""}>
       <dt>${rotulo}${limitante ? ' <span class="tag-limitante">limitante</span>' : ""}</dt>
@@ -486,7 +532,7 @@ function renderizarLimites(r) {
 
   const valorVaso = vaso.possuiLimite
     ? `${formatarNumero(vaso.limiteInteiro)} ${unidadeTubetes(vaso.limiteInteiro)}`
-    : "sem limite";
+    : vasoconstritor.ausente ? "não se aplica" : "sem limite";
 
   return `
     <dl class="limites">
@@ -498,13 +544,14 @@ function renderizarLimites(r) {
 function renderizarResultado(r) {
   const { dados, anestesico, vasoconstritor, final } = r;
   const asa = CLASSIFICACOES_ASA[dados.asa];
+  const nomeVaso = vasoconstritor.ausente ? "sem vasoconstritor" : `com ${vasoconstritor.nome}`;
   const notaZero = final.limiteFinal === 0
     ? `<p class="nota">A dose máxima calculada não chega a um tubete inteiro de ${formatarNumero(anestesico.volumeTubeteMl)} mL.</p>`
     : "";
 
   elementos.conteudoResultado.innerHTML = `
     <div class="resposta" id="resposta" tabindex="-1">
-      <p class="resposta-contexto">${anestesico.nome} com ${vasoconstritor.nome} · ${formatarNumero(dados.pesoKg)} kg · ${asa.nome} (${asa.descricao})</p>
+      <p class="resposta-contexto">${anestesico.nome} ${nomeVaso} · ${formatarNumero(dados.pesoKg)} kg · ${asa.nome} (${asa.descricao})</p>
       <p class="resposta-valor">
         <span class="resposta-numero">${formatarNumero(final.limiteFinal)}</span>
         <span class="resposta-unidade">${unidadeTubetes(final.limiteFinal)} de ${formatarNumero(anestesico.volumeTubeteMl)} mL</span>
@@ -636,7 +683,10 @@ function aoLimpar() {
 
 function iniciar() {
   preencherOpcoes(elementos.asa, CLASSIFICACOES_ASA, (asa) => asa.nome);
-  preencherOpcoes(elementos.anestesico, ANESTESICOS, (anestesico) => anestesico.nome);
+  const anestesicosEmOrdem = Object.fromEntries(
+    Object.entries(ANESTESICOS).sort(([, a], [, b]) => a.nome.localeCompare(b.nome, "pt-BR", { numeric: true }))
+  );
+  preencherOpcoes(elementos.anestesico, anestesicosEmOrdem, (anestesico) => anestesico.nome);
   preencherVasoconstritores();
   atualizarInformacoes();
 
